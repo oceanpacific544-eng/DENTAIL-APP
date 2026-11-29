@@ -1,0 +1,213 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated patient profile and multi-factor authentication configuration.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Full name of the patient."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Verified email address."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Indian mobile phone number."
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "City or neighbourhood."
+        },
+        "bloodGroup": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Patient blood group."
+        },
+        "allergies": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Known dental or medication allergies."
+        },
+        "mfaEnabled": {
+          "type": "boolean",
+          "description": "Whether 2-step TOTP verification is active."
+        },
+        "mfaMethod": {
+          "type": "string",
+          "enum": ["none", "totp"],
+          "description": "Active second-factor method."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["patient", "admin"],
+          "description": "Access role; self-escalation to admin is forbidden."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "mfaEnabled", "mfaMethod", "role", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Patient dental consultation or treatment appointment booking.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "patientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Patient full name."
+        },
+        "patientPhone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "description": "Contact phone number."
+        },
+        "patientEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Contact email address."
+        },
+        "serviceSlug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "Treatment slug."
+        },
+        "serviceName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Human-readable treatment name."
+        },
+        "doctorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Assigned specialist dentist."
+        },
+        "preferredDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "description": "Preferred appointment date (YYYY-MM-DD)."
+        },
+        "preferredSlot": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 30,
+          "description": "Preferred time slot."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Patient symptoms or notes."
+        },
+        "emiRequested": {
+          "type": "boolean",
+          "description": "Whether patient requested 0% EMI plan details."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "completed", "cancelled"],
+          "description": "Appointment workflow state."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["userId", "patientName", "patientPhone", "serviceSlug", "serviceName", "doctorName", "preferredDate", "preferredSlot", "emiRequested", "status", "createdAt", "updatedAt"]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Conversion and patient navigation telemetry recorded for clinic analytics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated user UID."
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["page_view", "cta_click", "booking_started", "booking_completed", "gallery_compare", "blog_read"],
+          "description": "Conversion funnel event category."
+        },
+        "pagePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Route path."
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Event label or service name."
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["desktop", "tablet", "mobile"],
+          "description": "Viewport category."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp."
+        }
+      },
+      "required": ["userId", "eventType", "pagePath", "label", "deviceType", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private patient profile and 2FA status isolated by userId."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Patient dental appointment bookings owned by userId."
+    },
+    "/analyticsEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Authenticated conversion and engagement events for the clinic analytics dashboard."
+    }
+  }
+}

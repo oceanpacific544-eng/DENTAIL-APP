@@ -1,0 +1,6 @@
+{
+  "name": "Bengaluru Dental Care — Dr. Priya Sharma (MDS)",
+  "description": "Trusted dental clinic in Indiranagar, Bengaluru led by Dr. Priya Sharma (MDS). Painless dental implants, single-sitting RCT, clear aligners, pediatric dentistry & 0% EMI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
